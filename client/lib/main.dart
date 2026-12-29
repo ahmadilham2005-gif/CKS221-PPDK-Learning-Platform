@@ -143,6 +143,10 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
   }
 
   Widget tile(String label, VoidCallback action, {LearningActivity? activity}) {
+    final size = MediaQuery.sizeOf(context);
+    final wide =
+        size.width >= 900 && MediaQuery.textScalerOf(context).scale(20) <= 26;
+    final width = (size.width.clamp(900, 1200) - 96) / 3;
     final (icon, bg, ink) = switch (activity?.id) {
       'literacy' => (Icons.menu_book_rounded, 0xffd2eee5, 0xff064e43),
       'numeracy' => (Icons.star_rounded, 0xffffedbd, 0xff674200),
@@ -151,7 +155,14 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
     };
     return FilledButton(
         style: FilledButton.styleFrom(
-            minimumSize: Size(activity == null ? 108 : 184, 86),
+            maximumSize: wide ? Size(width, double.infinity) : null,
+            minimumSize: wide
+                ? Size(
+                    width,
+                    activity == null
+                        ? 114
+                        : (size.height * 0.29).clamp(160.0, 258.0))
+                : Size(activity == null ? 108 : 184, 86),
             backgroundColor: Color(bg),
             foregroundColor: Color(ink),
             shape:
@@ -160,13 +171,14 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
         onPressed: action,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (activity != null) ...[
-            Icon(icon, size: 44),
+            Icon(icon, size: wide ? 76 : 44),
             const SizedBox(height: 10)
           ],
           Text(label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: activity == null ? 30 : 22,
+                  fontSize:
+                      activity == null ? (wide ? 38 : 30) : (wide ? 26 : 22),
                   fontWeight: FontWeight.w600))
         ]));
   }
@@ -199,7 +211,7 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                 key: ValueKey(g?.id),
                 padding: const EdgeInsets.all(16),
                 child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 850),
+                    constraints: const BoxConstraints(maxWidth: 1180),
                     child: Column(children: [
                       Wrap(
                           alignment: WrapAlignment.center,
@@ -251,7 +263,7 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                                           : const Color(0xff005757))))),
                       Wrap(
                           alignment: WrapAlignment.center,
-                          spacing: 14,
+                          spacing: 18,
                           runSpacing: 14,
                           children: [
                             if (g == null)
