@@ -1,0 +1,1 @@
+{"name":"ppdk-api","private":true,"scripts":{"start":"node src/index.js","test":"node --test"},"dependencies":{"express":"^5.1.0","pg":"^8.16.0","jsonwebtoken":"^9.0.2","bcryptjs":"^3.0.2"}}
