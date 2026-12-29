@@ -3,16 +3,50 @@ import 'package:flutter/services.dart';
 
 import 'features/activities/learning_activity.dart';
 
+import 'core/auth/api.dart';
+import 'core/auth/sign_in.dart';
+
+class SessionGate extends StatefulWidget {
+  const SessionGate({super.key, this.authenticate = login});
+  final Future<Session> Function(String, String) authenticate;
+  @override
+  State<SessionGate> createState() => _GateState();
+}
+
+class _GateState extends State<SessionGate> {
+  Session? session;
+  @override
+  Widget build(BuildContext context) {
+    final s = session;
+    if (s == null) {
+      return SignIn(
+          authenticate: widget.authenticate,
+          onLogin: (value) => setState(() => session = value));
+    }
+    return Scaffold(
+        appBar: AppBar(actions: [
+          TextButton.icon(
+              onPressed: () => setState(() => session = null),
+              icon: const Icon(Icons.logout),
+              label: const Text('Sign out'))
+        ]),
+        body: s.role == 'child'
+            ? const Lesson()
+            : const Center(
+                child: Text('Staff reports are awaiting integration.')));
+  }
+}
+
 void main() => runApp(
-  MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      colorSchemeSeed: const Color(0xff005757),
-      scaffoldBackgroundColor: const Color(0xfff2faf7),
-    ),
-    home: const Lesson(),
-  ),
-);
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorSchemeSeed: const Color(0xff005757),
+          scaffoldBackgroundColor: const Color(0xfff2faf7),
+        ),
+        home: const SessionGate(),
+      ),
+    );
 
 class Lesson extends StatefulWidget {
   const Lesson({super.key});
@@ -25,16 +59,16 @@ class _LessonState extends State<Lesson> {
   int step = 0, points = 0;
   String feedback = '';
   Widget button(String label, VoidCallback action) => Padding(
-    padding: const EdgeInsets.all(7),
-    child: FilledButton(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(240, 76),
-        textStyle: const TextStyle(fontSize: 24),
-      ),
-      onPressed: action,
-      child: Text(label),
-    ),
-  );
+        padding: const EdgeInsets.all(7),
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(240, 76),
+            textStyle: const TextStyle(fontSize: 24),
+          ),
+          onPressed: action,
+          child: Text(label),
+        ),
+      );
   void answer(String value) {
     SystemSound.play(SystemSoundType.click);
     setState(() {
@@ -63,7 +97,7 @@ class _LessonState extends State<Lesson> {
             child: Column(
               children: [
                 Text(
-                  'PPDK    •    $points points',
+                  'Session • $points points',
                   style: const TextStyle(fontSize: 20),
                 ),
                 const SizedBox(height: 22),
