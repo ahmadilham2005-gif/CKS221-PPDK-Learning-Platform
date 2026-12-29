@@ -100,31 +100,35 @@ class _SignInState extends State<SignIn> {
                                             defaultValue: 'child2')
                                       )
                                     ])
-                                      OutlinedButton(
-                                          onPressed: busy
-                                              ? null
-                                              : () => setState(() {
-                                                    user.text = item.$4;
-                                                    secret.clear();
-                                                    error = '';
-                                                  }),
-                                          style: OutlinedButton.styleFrom(
-                                              minimumSize: const Size(118, 100),
-                                              backgroundColor:
-                                                  user.text == item.$4
+                                      Semantics(
+                                          selected: user.text == item.$4,
+                                          child: OutlinedButton(
+                                              onPressed: busy
+                                                  ? null
+                                                  : () => setState(() {
+                                                        user.text = item.$4;
+                                                        secret.clear();
+                                                        error = '';
+                                                      }),
+                                              style: OutlinedButton.styleFrom(
+                                                  minimumSize:
+                                                      const Size(118, 100),
+                                                  backgroundColor: user.text ==
+                                                          item.$4
                                                       ? const Color(0xffc2ede2)
                                                       : Colors.white),
-                                          child: Column(children: [
-                                            Icon(item.$2,
-                                                size: 44, color: item.$3),
-                                            Text(item.$1)
-                                          ]))
+                                              child: Column(children: [
+                                                Icon(item.$2,
+                                                    size: 44, color: item.$3),
+                                                Text(item.$1)
+                                              ])))
                                   ]),
                             ],
                             const SizedBox(height: 16),
                             TextField(
                                 controller: user,
                                 enabled: !busy,
+                                onChanged: (_) => setState(() {}),
                                 autocorrect: false,
                                 decoration: const InputDecoration(
                                     labelText: 'Username',

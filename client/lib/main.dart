@@ -48,103 +48,228 @@ void main() => runApp(
       ),
     );
 
+typedef RecordLesson = Future<int?> Function(
+    String id, int total, int durationMs);
+
 class Lesson extends StatefulWidget {
-  const Lesson({super.key});
+  const Lesson({super.key, this.record});
+  final RecordLesson? record;
   @override
   State<Lesson> createState() => _LessonState();
 }
 
-class _LessonState extends State<Lesson> {
+class _LessonState extends State<Lesson> with WidgetsBindingObserver {
   LearningActivity? game;
-  int step = 0, points = 0;
+  final timer = Stopwatch();
+  int step = 0, points = 0, pending = 0, failed = 0, saving = 0;
+  bool muted = false;
   String feedback = '';
-  Widget button(String label, VoidCallback action) => Padding(
-        padding: const EdgeInsets.all(7),
-        child: FilledButton(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(240, 76),
-            textStyle: const TextStyle(fontSize: 24),
-          ),
-          onPressed: action,
-          child: Text(label),
-        ),
-      );
-  void answer(String value) {
-    SystemSound.play(SystemSoundType.click);
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    timer.stop();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (game != null && state == AppLifecycleState.resumed) {
+      timer.start();
+    } else {
+      timer.stop();
+    }
+  }
+
+  void open(LearningActivity? activity) {
+    timer
+      ..stop()
+      ..reset();
+    if (activity != null) {
+      timer.start();
+    }
     setState(() {
-      if (value != game!.rounds[step].$3) {
+      game = activity;
+      step = 0;
+      feedback = '';
+    });
+  }
+
+  Future<void> save(LearningActivity g, int elapsed) async {
+    final record = widget.record;
+    if (record == null) return;
+    saving++;
+    try {
+      final result = await record(g.id, g.rounds.length, elapsed);
+      if (result == null) pending++;
+    } catch (_) {
+      failed++;
+    } finally {
+      if (mounted) {
+        setState(() {
+          saving--;
+        });
+      }
+    }
+  }
+
+  void answer(LearningActivity current, int index, String value) {
+    if (current != game || index != step) return;
+    if (!muted) {
+      SystemSound.play(SystemSoundType.click);
+    }
+    setState(() {
+      if (value != current.rounds[index].$3) {
         feedback = 'Try again';
         return;
       }
       feedback = 'Well done!';
-      if (++step == game!.rounds.length) {
+      if (++step == current.rounds.length) {
+        timer.stop();
         points += 10;
         feedback = 'You earned 10 points!';
         game = null;
         step = 0;
       }
     });
+    if (game == null) {
+      save(current, timer.elapsedMilliseconds);
+    }
+  }
+
+  Widget tile(String label, VoidCallback action, {LearningActivity? activity}) {
+    final (icon, bg, ink) = switch (activity?.id) {
+      'literacy' => (Icons.menu_book_rounded, 0xffd2eee5, 0xff064e43),
+      'numeracy' => (Icons.star_rounded, 0xffffedbd, 0xff674200),
+      'living' => (Icons.water_drop_rounded, 0xffdce9ff, 0xff163f74),
+      _ => (Icons.extension, 0xff005757, 0xffffffff)
+    };
+    return FilledButton(
+        style: FilledButton.styleFrom(
+            minimumSize: Size(activity == null ? 108 : 184, 86),
+            backgroundColor: Color(bg),
+            foregroundColor: Color(ink),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18)),
+        onPressed: action,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (activity != null) ...[
+            Icon(icon, size: 44),
+            const SizedBox(height: 10)
+          ],
+          Text(label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: activity == null ? 30 : 22,
+                  fontWeight: FontWeight.w600))
+        ]));
+  }
+
+  Widget prompt(LearningActivity g, int index) {
+    final question = g.rounds[index].$1;
+    if (g.id == 'numeracy' && RegExp(r'^[?\s\u2605]+$').hasMatch(question)) {
+      final count = question.replaceAll(RegExp(r'\s'), '').length;
+      return Column(children: [
+        const Text('Count the stars',
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+        Wrap(alignment: WrapAlignment.center, children: [
+          for (int i = 0; i < count; i++)
+            const Icon(Icons.star_rounded,
+                size: 64, color: Color(0xff995400), semanticLabel: 'Star')
+        ])
+      ]);
+    }
+    return Text(question,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 34));
   }
 
   @override
   Widget build(BuildContext context) {
-    final g = game;
-    return Scaffold(
-      body: SafeArea(
+    final g = game, index = step;
+    return SafeArea(
         child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                Text(
-                  'Session • $points points',
-                  style: const TextStyle(fontSize: 20),
-                ),
-                const SizedBox(height: 22),
-                Text(
-                  g == null ? 'Choose an activity' : g.rounds[step].$1,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 34,
-                  ),
-                ),
-                Semantics(
-                  liveRegion: true,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 80),
-                    child: Text(
-                      feedback,
-                      key: ValueKey(feedback),
-                      style: const TextStyle(fontSize: 24),
-                    ),
-                  ),
-                ),
-                if (g == null)
-                  for (final a in activities)
-                    button(
-                      a.title,
-                      () => setState(() {
-                        game = a;
-                        feedback = '';
-                      }),
-                    )
-                else ...[
-                  for (final v in g.rounds[step].$2) button(v, () => answer(v)),
-                  button(
-                    'Home',
-                    () => setState(() {
-                      game = null;
-                      step = 0;
-                      feedback = '';
-                    }),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+            child: SingleChildScrollView(
+                key: ValueKey(g?.id),
+                padding: const EdgeInsets.all(16),
+                child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 850),
+                    child: Column(children: [
+                      Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 16,
+                          children: [
+                            Text('Session: $points points',
+                                style: const TextStyle(
+                                    fontSize: 19, fontWeight: FontWeight.w600)),
+                            IconButton.filledTonal(
+                                tooltip: muted ? 'Turn sound on' : 'Mute sound',
+                                style: IconButton.styleFrom(
+                                    minimumSize: const Size.square(56)),
+                                onPressed: () => setState(() => muted = !muted),
+                                icon: Icon(
+                                    muted ? Icons.volume_off : Icons.volume_up))
+                          ]),
+                      if (widget.record == null)
+                        const Text('Practice only. Points reset at sign-out.')
+                      else ...[
+                        if (saving > 0) const Text('Saving progress...'),
+                        if (pending > 0) Text('$pending queued this session'),
+                        if (failed > 0)
+                          Text('$failed results could not be saved')
+                      ],
+                      const SizedBox(height: 20),
+                      if (g == null)
+                        const Text('Choose an activity',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 32))
+                      else ...[
+                        Text('Step ${index + 1} of ${g.rounds.length}',
+                            style: const TextStyle(fontSize: 20)),
+                        const SizedBox(height: 12),
+                        prompt(g, index)
+                      ],
+                      Semantics(
+                          liveRegion: true,
+                          child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Text(feedback,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      color: feedback == 'Try again'
+                                          ? const Color(0xff893000)
+                                          : const Color(0xff005757))))),
+                      Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 14,
+                          runSpacing: 14,
+                          children: [
+                            if (g == null)
+                              for (final a in activities)
+                                tile(a.title, () => open(a), activity: a)
+                            else
+                              for (final v in g.rounds[index].$2)
+                                tile(v, () => answer(g, index, v))
+                          ]),
+                      if (g != null) ...[
+                        const SizedBox(height: 22),
+                        OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(146, 60)),
+                            onPressed: () => open(null),
+                            icon: const Icon(Icons.home_rounded),
+                            label: const Text('Home'))
+                      ]
+                    ])))));
   }
 }
