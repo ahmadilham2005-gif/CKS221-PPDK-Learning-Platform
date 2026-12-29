@@ -5,6 +5,10 @@ import '../test/tablet_test.dart' show exerciseTablet;
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('Android tablet learner journey', (t) async {
-    await exerciseTablet(t);
+    for (var i = 0;
+        i < const int.fromEnvironment('TRIALS', defaultValue: 1);
+        i++) {
+      await exerciseTablet(t);
+    }
   });
 }

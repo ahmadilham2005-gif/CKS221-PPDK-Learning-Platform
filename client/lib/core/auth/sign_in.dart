@@ -106,6 +106,13 @@ class _SignInState extends State<SignIn> {
                                   error = '';
                                 }),
                         style: OutlinedButton.styleFrom(
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24)),
+                            side: BorderSide(
+                                width: user.text == item.$4 ? 3 : 1,
+                                color: MediaQuery.highContrastOf(context)
+                                    ? Colors.black
+                                    : const Color(0xff21665e)),
                             minimumSize: wide
                                 ? const Size(148, 154)
                                 : const Size(118, 100),
@@ -114,6 +121,8 @@ class _SignInState extends State<SignIn> {
                                 : Colors.white),
                         child: Column(children: [
                           Icon(item.$2, size: wide ? 66 : 44, color: item.$3),
+                          if (user.text == item.$4)
+                            const Icon(Icons.check_circle, size: 22),
                           Text(item.$1, style: const TextStyle(fontSize: 20))
                         ])))
             ]),

@@ -1,3 +1,4 @@
+import 'shared/reading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -18,22 +19,16 @@ class _GateState extends State<SessionGate> {
   @override
   Widget build(BuildContext context) {
     final s = session;
-    if (s == null) {
-      return SignIn(
-          authenticate: widget.authenticate,
-          onLogin: (value) => setState(() => session = value));
-    }
-    return Scaffold(
-        appBar: AppBar(actions: [
-          TextButton.icon(
-              onPressed: () => setState(() => session = null),
-              icon: const Icon(Icons.logout),
-              label: const Text('Sign out'))
-        ]),
-        body: s.role == 'child'
-            ? const Lesson()
-            : const Center(
-                child: Text('Staff reports are awaiting integration.')));
+    return ReadingView(
+        onLogout: s == null ? null : () => setState(() => session = null),
+        child: s == null
+            ? SignIn(
+                authenticate: widget.authenticate,
+                onLogin: (value) => setState(() => session = value))
+            : s.role == 'child'
+                ? const Lesson()
+                : const Center(
+                    child: Text('Staff reports are awaiting integration.')));
   }
 }
 
@@ -120,6 +115,15 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
 
   void answer(LearningActivity current, int index, String value) {
     if (current != game || index != step) return;
+    if (const bool.fromEnvironment('PPDK_TIMING')) {
+      final watch = Stopwatch()..start();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          debugPrint(
+              'PPDK answer-to-postframe us=${watch.elapsedMicroseconds}');
+        }
+      });
+    }
     if (!muted) {
       SystemSound.play(SystemSoundType.click);
     }
@@ -147,6 +151,7 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
     final wide =
         size.width >= 900 && MediaQuery.textScalerOf(context).scale(20) <= 26;
     final width = (size.width.clamp(900, 1200) - 96) / 3;
+    final bold = MediaQuery.highContrastOf(context);
     final (icon, bg, ink) = switch (activity?.id) {
       'literacy' => (Icons.menu_book_rounded, 0xffd2eee5, 0xff064e43),
       'numeracy' => (Icons.star_rounded, 0xffffedbd, 0xff674200),
@@ -163,8 +168,8 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                         ? 114
                         : (size.height * 0.29).clamp(160.0, 258.0))
                 : Size(activity == null ? 108 : 184, 86),
-            backgroundColor: Color(bg),
-            foregroundColor: Color(ink),
+            backgroundColor: bold ? Colors.black : Color(bg),
+            foregroundColor: bold ? Colors.white : Color(ink),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18)),
@@ -193,7 +198,7 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
         Wrap(alignment: WrapAlignment.center, children: [
           for (int i = 0; i < count; i++)
             const Icon(Icons.star_rounded,
-                size: 64, color: Color(0xff995400), semanticLabel: 'Star')
+                size: 64, color: Color(0xff804500), semanticLabel: 'Star')
         ])
       ]);
     }
@@ -218,6 +223,8 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: 16,
                           children: [
+                            const Icon(Icons.stars_rounded,
+                                color: Color(0xff825100), size: 32),
                             Text('Session: $points points',
                                 style: const TextStyle(
                                     fontSize: 19, fontWeight: FontWeight.w600)),
@@ -244,6 +251,14 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                             style: TextStyle(
                                 fontWeight: FontWeight.bold, fontSize: 32))
                       else ...[
+                        ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 300),
+                            child: LinearProgressIndicator(
+                                value: (index + 1) / g.rounds.length,
+                                minHeight: 8,
+                                borderRadius: BorderRadius.circular(8),
+                                semanticsLabel: 'Lesson progress')),
+                        const SizedBox(height: 8),
                         Text('Step ${index + 1} of ${g.rounds.length}',
                             style: const TextStyle(fontSize: 20)),
                         const SizedBox(height: 12),
