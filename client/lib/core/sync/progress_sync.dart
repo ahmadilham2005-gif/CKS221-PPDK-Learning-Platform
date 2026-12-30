@@ -2,27 +2,32 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
 import '../local_storage/attempt_queue.dart';
 
-class ProgressSync with WidgetsBindingObserver {
+class ProgressSync extends ChangeNotifier with WidgetsBindingObserver {
   ProgressSync(String baseUrl, String userId, String token)
       : this.configured(baseUrl, userId, token, http.Client());
 
   @visibleForTesting
-  ProgressSync.configured(String baseUrl, String userId, this._token, this._client,
+  ProgressSync.configured(
+      String baseUrl, String userId, this._token, this._client,
       {String? path})
-      : _url = Uri.parse('${baseUrl.replaceFirst(RegExp(r'/+$'), '')}/progress'),
-        _queue = AttemptQueue(userId, path: path) {
-    if (userId.trim().isEmpty || _token.trim().isEmpty ||
-        _url.host.isEmpty || _url.userInfo.isNotEmpty ||
+      : _url =
+            Uri.parse('${baseUrl.replaceFirst(RegExp(r'/+$'), '')}/progress'),
+        _queue = AttemptQueue(userId,
+            path: path, legacyOwner: jsonEncode([baseUrl, userId])) {
+    if (userId.trim().isEmpty ||
+        _token.trim().isEmpty ||
+        _url.host.isEmpty ||
+        _url.userInfo.isNotEmpty ||
         !(_url.scheme == 'https' ||
             (_url.scheme == 'http' &&
-                const ['10.0.2.2', '127.0.0.1', 'localhost'].contains(_url.host)))) {
+                const ['10.0.2.2', '127.0.0.1', 'localhost']
+                    .contains(_url.host)))) {
       _client.close();
       throw ArgumentError('Invalid progress session or insecure endpoint');
     }
@@ -45,6 +50,17 @@ class ProgressSync with WidgetsBindingObserver {
   final _closed = Completer<void>();
   @visibleForTesting
   Future<void> get closed => _closed.future;
+
+  int pending = 0, rejected = 0;
+  int? confirmed;
+  String? problem;
+  Future<void> _refresh() async {
+    final counts = await _queue.counts();
+    if (_disposed) return;
+    pending = counts.$1;
+    rejected = counts.$2;
+    notifyListeners();
+  }
 
   bool get _stopped => _disposed || _blocked;
 
@@ -71,6 +87,7 @@ class ProgressSync with WidgetsBindingObserver {
       try {
         // Propagate failed writes. Never claim an unsaved attempt is pending.
         await _queue.save(id, activityId, total, durationMs);
+        if (!_disposed) await _refresh();
       } finally {
         _writes--;
         _maybeClose();
@@ -99,24 +116,39 @@ class ProgressSync with WidgetsBindingObserver {
       do {
         _again = false;
         while (!_stopped) {
+          await _refresh();
           final row = await _queue.first();
           if (_stopped || row == null) break;
           final id = row['attemptId'] as String;
           final duration = row['durationMs'];
-          if (!_uuid.hasMatch(id) || row['total'] is! int ||
+          if (!_uuid.hasMatch(id) ||
+              row['total'] is! int ||
               _rounds[row['activityId']] != row['total'] ||
-              row['correct'] != row['total'] || duration is! int || duration < 0) {
+              row['correct'] != row['total'] ||
+              duration is! int ||
+              duration < 0) {
             await _queue.quarantine(id, 'invalid local data');
             continue;
           }
           if (!await _send(id, row)) {
+            if (!_disposed) {
+              problem = _blocked
+                  ? 'Sync paused. Sign out and sign in again.'
+                  : 'Sync unavailable. Retrying automatically.';
+              notifyListeners();
+            }
             _retry();
             return;
           }
+          problem = null;
           _delay = 1;
         }
       } while (_again && !_stopped);
     } catch (_) {
+      if (!_disposed) {
+        problem = 'Progress queue unavailable. Retrying.';
+        notifyListeners();
+      }
       _retry();
       rethrow;
     } finally {
@@ -130,10 +162,14 @@ class ProgressSync with WidgetsBindingObserver {
     try {
       final request = http.Request('POST', _url)
         ..followRedirects = false
-        ..headers.addAll({'Authorization': 'Bearer $_token',
-          'Content-Type': 'application/json'})
+        ..headers.addAll({
+          'Authorization': 'Bearer $_token',
+          'Content-Type': 'application/json'
+        })
         ..body = jsonEncode(row);
-      response = await _client.send(request).then(http.Response.fromStream)
+      response = await _client
+          .send(request)
+          .then(http.Response.fromStream)
           .timeout(const Duration(seconds: 10));
     } on Exception {
       return false;
@@ -159,8 +195,9 @@ class ProgressSync with WidgetsBindingObserver {
       return false;
     }
     final total = body['totalPoints'];
-    if (total is! int || total < 0) return false;
+    if (total is! int || total < 10 || total % 10 != 0) return false;
     await _queue.acknowledge(id);
+    if (!_disposed && total > (confirmed ?? -1)) confirmed = total;
     if (_waiting.containsKey(id)) _waiting[id] = total;
     return true;
   }
@@ -171,12 +208,14 @@ class ProgressSync with WidgetsBindingObserver {
     _delay = min(60, _delay * 2);
   }
 
+  @override
   void dispose() {
     if (_disposed) return;
     _disposed = true;
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _client.close();
+    super.dispose();
     _maybeClose();
   }
 

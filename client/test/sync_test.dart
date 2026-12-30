@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-import '../lib/core/sync/progress_sync.dart';
+import 'package:ppdk_learning/core/sync/progress_sync.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -30,8 +29,10 @@ void main() {
       expect(req.method, 'POST');
       expect(req.headers['Authorization'], 'Bearer demo-$child');
       final data = jsonDecode(req.body) as Map;
-      expect(data.keys, unorderedEquals(
-          ['attemptId', 'activityId', 'correct', 'total', 'durationMs']));
+      expect(
+          data.keys,
+          unorderedEquals(
+              ['attemptId', 'activityId', 'correct', 'total', 'durationMs']));
       expect(data['correct'], data['total']);
       final id = data['attemptId'] as String;
       sent.add(id);
@@ -39,10 +40,13 @@ void main() {
       if (status != 200) return http.Response('{}', status);
       server.add(id); // Simulated uniqueness only.
       if (mode == 'lost') throw const SocketException('response lost');
-      return http.Response(jsonEncode({
-        'attemptId': mode == 'wrong' ? 'wrong' : id,
-        'points': 10, 'totalPoints': server.length * 10,
-      }), 200);
+      return http.Response(
+          jsonEncode({
+            'attemptId': mode == 'wrong' ? 'wrong' : id,
+            'points': 10,
+            'totalPoints': server.length * 10,
+          }),
+          200);
     }), path: path);
     await sync.flush();
   }
@@ -64,6 +68,47 @@ void main() {
   tearDown(() async {
     await stop();
     await dir.delete(recursive: true);
+  });
+
+  test('upgrade imports only this learner and retains the original UUID',
+      () async {
+    await stop();
+    final old =
+        await openDatabase('${dir.path}/g9_queue.db', singleInstance: false);
+    try {
+      await old.execute(
+          'CREATE TABLE attempts(id TEXT PRIMARY KEY, owner TEXT, payload TEXT, rejected INTEGER)');
+      const id = '11111111-1111-4111-8111-111111111111';
+      for (final child in ['a', 'b']) {
+        final key = child == 'a' ? id : '22222222-2222-4222-8222-222222222222';
+        await old.insert('attempts', {
+          'id': key,
+          'owner': jsonEncode([base, child]),
+          'rejected': 0,
+          'payload': jsonEncode({
+            'attemptId': key,
+            'activityId': 'living',
+            'total': 4,
+            'correct': 4,
+            'durationMs': 88
+          })
+        });
+      }
+      mode = 'offline';
+      await start('a');
+      expect(sync.pending, 1);
+      expect(sync.confirmed, isNull);
+      expect((await old.query('attempts')).single['owner'],
+          jsonEncode([base, 'b']));
+      mode = 'online';
+      await sync.flush();
+      expect(sync.confirmed, 10);
+      expect(sync.pending, 0);
+      expect(sent.toSet(), {id});
+      expect(server, {id});
+    } finally {
+      await old.close();
+    }
   });
 
   test('official total and invalid completion', () async {
@@ -141,6 +186,9 @@ void main() {
     for (var i = 0; i < 60 && server.isEmpty; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
+    await sync.flush();
+    expect(sync.pending, 0);
+    expect(sync.confirmed, 10);
     expect(server, hasLength(1));
   });
 }
