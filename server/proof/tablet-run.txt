@@ -1,0 +1,10 @@
+2026-12-30T11:41:42.127Z
+POST progress 200
+PostgreSQL stopped. Node still running.
+POST progress 503
+ANDROID SQLite pending=1
+POST progress 503
+PostgreSQL restarted.
+POST progress 200
+ANDROID SQLite pending=0 confirmed=20
+PASS Android retry used same UUID. PostgreSQL 2 attempts, 20 points. No Node restart.
