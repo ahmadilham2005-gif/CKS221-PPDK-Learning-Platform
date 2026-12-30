@@ -1,0 +1,67 @@
+﻿00:00 +0: loading test/activities_test.dart
+00:00 +0: test/activities_test.dart: IDs, round counts and answers match the contract
+00:00 +1: test/activities_test.dart: all cue assets contain PCM samples
+00:00 +2: test/activities_test.dart: literacy retries every distractor and completes once without an audio backend
+00:00 +3: test/activities_test.dart: numeracy retries every distractor and completes once without an audio backend
+00:00 +4: test/activities_test.dart: living retries every distractor and completes once without an audio backend
+00:01 +5: test/activities_test.dart: mute, replay, home and pending prompt cancellation
+00:01 +6: test/activities_test.dart: a fourth exercise plugs into the same player in tests only
+00:01 +7: loading test/auth_test.dart
+00:02 +7: test/auth_test.dart: POST login uses contract
+00:02 +8: test/auth_test.dart: reject 401
+00:02 +9: test/auth_test.dart: reject 200 [synthetic auth fixture omitted]
+00:02 +10: test/auth_test.dart: reject 200 [synthetic auth fixture omitted]
+00:02 +11: test/auth_test.dart: child sign-in and logout
+00:02 +12: test/auth_test.dart: teacher sign-in and logout
+00:03 +13: test/auth_test.dart: admin sign-in and logout
+00:03 +14: loading test/lesson_test.dart
+00:03 +14: test/lesson_test.dart: Stars, retry, abandon and complete once
+00:04 +15: test/lesson_test.dart: Small screen, large text, mute, failed save
+00:04 +16: test/lesson_test.dart: Home controls meet Android touch size and label guidelines
+00:04 +17: loading test/reports_test.dart
+00:05 +17: test/reports_test.dart: T01 valid authenticated report
+00:05 +18: test/reports_test.dart: T02 learner aggregation
+00:05 +19: test/reports_test.dart: T03 confirmed points
+00:05 +20: test/reports_test.dart: T04 attempts
+00:05 +21: test/reports_test.dart: T05 cumulative duration
+00:05 +22: test/reports_test.dart: T06 activity breakdown
+00:05 +23: test/reports_test.dart: T07 identical names remain separate
+00:05 +24: test/reports_test.dart: T08 empty report
+00:05 +25: test/reports_test.dart: T14 manual refresh replaces snapshot
+00:05 +26: test/reports_test.dart: T15 retry after service recovery
+00:05 +27: test/reports_test.dart: T19 logout then another teacher
+00:06 +28: test/reports_test.dart: T20 refresh before and after sync with repeat read
+00:06 +29: test/reports_test.dart: uses IDs and sums each aggregate once including milliseconds
+00:06 +30: test/reports_test.dart: rejects partial, inconsistent and duplicate aggregates
+00:06 +31: test/reports_test.dart: T11 handles 401 without showing raw content
+00:06 +32: test/reports_test.dart: T12 handles 403 without showing raw content
+00:06 +33: test/reports_test.dart: T13 handles 503 without showing raw content
+00:06 +34: test/reports_test.dart: T09 handles 200 without showing raw content
+00:06 +35: test/reports_test.dart: T17 tablet landscape retry, empty, refresh, breakdown and invalidation
+00:06 +36: test/reports_test.dart: T16 old response cannot replace new account or survive logout
+00:06 +37: test/reports_test.dart: T10 timeout clears loading on small portrait with large text
+00:06 +38: test/reports_test.dart: T18 portrait details with large text and expiry while open
+00:06 +39: loading test/session_test.dart
+00:07 +39: test/session_test.dart: Rejected login clears PIN and allows retry without staff access
+00:07 +40: test/session_test.dart: Display choices preserve lesson but sessions never share points
+00:08 +41: loading test/sync_test.dart
+00:09 +41: test/sync_test.dart: upgrade imports only this learner and retains the original UUID
+00:09 +42: test/sync_test.dart: official total and invalid completion
+00:09 +43: test/sync_test.dart: offline reopening, user separation and lost acknowledgement
+00:09 +44: test/sync_test.dart: HTTP 401 blocks until next session
+00:09 +45: test/sync_test.dart: HTTP 403 blocks until next session
+00:09 +46: test/sync_test.dart: rejected row does not block next completion
+00:09 +47: test/sync_test.dart: resume, shared flush and malformed acknowledgement
+00:09 +48: test/sync_test.dart: automatic recovery without manual flush
+00:10 +49: loading test/tablet_test.dart
+00:10 +49: test/tablet_test.dart: Landscape 1024 and portrait preserve lesson
+Tablet test logical size: Size(1024.0, 600.0)
+00:11 +50: test/tablet_test.dart: Landscape 1280 and portrait preserve lesson
+Tablet test logical size: Size(1280.0, 800.0)
+00:12 +51: test/tablet_test.dart: Landscape 1920 and portrait preserve lesson
+Tablet test logical size: Size(1920.0, 800.0)
+00:12 +52: loading test/widget_test.dart
+00:12 +52: test/widget_test.dart: retry then earn once
+00:13 +53: test/widget_test.dart: Slow saves never block play or roll back a confirmed total
+00:13 +54: test/widget_test.dart: Staff login rejects child role and clears credentials on logout
+00:14 +55: All tests passed!

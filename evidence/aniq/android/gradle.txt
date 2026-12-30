@@ -1,0 +1,5 @@
+﻿Running Gradle task 'assembleDebug'...
+"Install Android SDK Platform 35 (revision 2)" finished.
+"Install CMake 3.22.1 v.3.22.1" finished.
+Running Gradle task 'assembleDebug'...                            243.4s
+√ Built build\app\outputs\flutter-apk\app-debug.apk

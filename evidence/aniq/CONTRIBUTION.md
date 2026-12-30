@@ -2,7 +2,7 @@
 
 ## Contribution paragraph for the group summary
 
-I implemented the teacher dashboard and progress reports in client/lib/features/teacher/reports.dart and report_data.dart. Teachers can refresh confirmed progress, expand a learner’s three activity totals and copy class totals without names. I added client/test/reports_test.dart and documented the checks in evidence/aniq/. All 22 report tests passed alongside 33 existing Flutter tests. On the Windows host I verified that Sun’s queued repeat stayed out of the report until automatic upload, then added 10 points once. I also checked teacher class isolation and recovery from a database outage. Android build and device verification remain open.
+I implemented the teacher dashboard and progress reports in client/lib/features/teacher/reports.dart and report_data.dart. Teachers can refresh confirmed progress, expand a learner’s three activity totals and copy class totals without names. I added client/test/reports_test.dart and documented the checks in evidence/aniq/. All 22 report tests passed alongside 33 existing Flutter tests. On the Windows host I verified that Sun’s queued repeat stayed out of the report until automatic upload, then added 10 points once. I also checked teacher class isolation and recovery from a database outage. I built the debug APK in a disposable checkout and verified the same flow on an Android 17 tablet emulator, including airplane mode, class switching, database recovery and enlarged portrait text. Both Android integration tests passed.
 
 ## Architecture and quality evidence
 

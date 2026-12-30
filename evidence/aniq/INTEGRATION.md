@@ -27,6 +27,8 @@ Replace the device placeholder. Use http://127.0.0.1:3000/api for host tests. Us
 
 ## Acceptance sequence
 
+[Android verification completed](android/README.md) on the API 37.0 Google Play x86_64 image. The debug build used NDK 28.2.13676358 and build tools 36.0.0. Install the NDK directly if the Gradle auto-install fails. Use these steps to repeat the checks.
+
 1. At 1280 × 800 landscape and 160 dpi record the baseline in Class A. Sign in as Sun, complete the three activities, sign out and sign in as teacher1. Refresh and reconcile a delta of three attempts and 30 points with the API. Expand Sun, rotate and increase text size.
 2. Ensure Moon has progress. Compare teacher1 and teacher2 after sign-out. Each must show only their own class. Check error states without displaying authorization headers.
 3. With a second connected teacher session, disconnect only the learner. Complete one repeat. Refresh while pending, then reconnect, wait for confirmation and refresh twice. Expect no premature points and one 10-point increase. Verify the matching database attempt appears once.
@@ -38,4 +40,4 @@ ReportsPage owns layout and request lifetime. ReportService owns transport and m
 
 A request change clears the page and invalidates prior callbacks. Known expiry and 401/403 lock access. Server-side revocation becomes visible on the next request or resume. The optional CSV copy fetches fresh class totals without individual names or IDs. System clipboard contents can survive sign-out.
 
-The host journey used a temporary import change and a test harness with separately mounted learner and teacher widgets. It captured lesson callbacks and submitted them through ProgressSync.configured with a temporary SQLite file. The learner transport threw an offline exception until restored. The teacher adapter forwarded authenticated GETs to real loopback HTTP. The harness used live login results with the existing callback, rather than typing into the form. It stopped and restarted the disposable database. The harness and all private runtime data are excluded from this handoff. Use the device sequence above to verify production wiring.
+The host journey used a temporary import change and a test harness with separately mounted learner and teacher widgets. It captured lesson callbacks and submitted them through ProgressSync.configured with a temporary SQLite file. The learner transport threw an offline exception until restored. The teacher adapter forwarded authenticated GETs to real loopback HTTP. The harness used live login results with the existing callback, rather than typing into the form. It stopped and restarted the disposable database. The harness and all private runtime data are excluded from this handoff. For the separate Android run the APK used the original authentication and SQLite wiring with only the report import switched.

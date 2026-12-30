@@ -2,9 +2,13 @@
 
 [Results and test matrix](TEST-RESULTS.md) · [Ilham’s integration steps](INTEGRATION.md) · [Submission draft and demo](CONTRIBUTION.md)
 
-## Screenshot captions
+## Android emulator • installed APK
 
-The first eight images are actual Flutter host renders at 1280 × 800, pixel ratio 1, with Roboto and Material Icons loaded for capture. The temporary host harness connected the teacher page to the running API. The blank form was captured before login. Authenticated sessions were supplied to the existing sign-in callback. No Android emulator was used.
+[Open the verified Android journey](android/README.md) for 16 device captures, the build fingerprint, API and SQL comparisons and the Android integration log. The previous SDK blocker is resolved.
+
+## Earlier Windows host screenshot captions
+
+The first eight images are actual Flutter host renders at 1280 × 800, pixel ratio 1, with Roboto and Material Icons loaded for capture. The temporary host harness connected the teacher page to the running API. The blank form was captured before login. Authenticated sessions were supplied to the existing sign-in callback. These earlier images are separate from the Android run above.
 
 | Capture | What to point out |
 |---|---|

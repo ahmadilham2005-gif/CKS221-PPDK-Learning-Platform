@@ -10,9 +10,9 @@ Windows host, source base 50ce352 and the teacher files in this change. All acco
 | flutter analyze | 15 info notices, 0 warnings, 0 errors. Default analyzer treats infos as fatal. 14 Material import deprecations and one unnecessary interpolation brace. | [analysis.txt](analysis.txt) |
 | flutter test test/reports_test.dart | Pass, 22/22 | [reports.txt](reports.txt) |
 | flutter test | Pass, 55/55 including all 33 existing tests and the same 22 report tests | [full.txt](full.txt) |
-| flutter build apk --debug | Fail. No Android SDK found. No APK produced. | [build.txt](build.txt) |
+| flutter build apk --debug | Pass on rerun with integrated import. Earlier SDK blocker resolved. | [build.txt](build.txt) |
 
-The tests above ran with the original main import. The two separate live runs below used disposable test drivers and are excluded from 55. Output paths were stripped and a synthetic authentication fixture was redacted. [Screenshot of the saved test output](screens/19-automated-results.png).
+The initial host suite used the original main import. A [second full run](android/suite.txt) with the new import passed all 55 tests. The two separate live runs below used disposable test drivers and are excluded from 55. Output paths were stripped and a synthetic authentication fixture was redacted. [Screenshot of the saved test output](screens/19-automated-results.png).
 
 ## Automated cases • fixtures and mock HTTP
 
@@ -63,12 +63,17 @@ H uses supplied completion durations. J uses durations captured from automated F
 
 [Host service log](host.txt) · [Widget journey log](journey.txt) · [Screenshot captions](README.md)
 
-## Android acceptance still required
+## Android acceptance • installed debug APK
+
+[Device, build, test logs and 16 screenshots](android/README.md) from a separate Android 17 emulator run. The role checks used a fresh local PostgreSQL database. Timestamps and durations differ from the host fixtures.
 
 | ID and objective | Preconditions | Steps | Expected | Actual | Status | Evidence | Decision |
 |---|---|---|---|---|---|---|---|
-| A1 Tablet and role flow | SDK, APK, emulator | Sign in through UI, play all three, sign out and open teacher | +30 and own class only | SDK absent | Not Run | build.txt | D1, D6, D8 |
-| A2 Device resilience | Two connected sessions | Disconnect learner, finish once, reconnect, refresh teacher | Pending hidden, +10 once | Emulator absent | Not Run | build.txt | D2, D7 |
-| A3 Device recovery | Running tablet | Stop service, Retry after restart, switch teachers | Error clears and accounts stay isolated | Emulator absent | Not Run | build.txt | D2, D6 |
+| A1 Tablet and role flow | Empty Class A, seeded B | Use real login, play all three, sign out, refresh as teacher1, then switch to teacher2 | +30 and own class only | Sun 3/30/35965 ms, Moon 1/10/7000 ms, separate views | Pass | [Sun](android/08-breakdown.png), [Moon](android/10-moon.png) | D1, D6, D8 |
+| A2 Device resilience | Connected host teacher session, tablet signed in as Sun | Disconnect tablet, complete Literacy, read API, reconnect, refresh twice | No premature credit, then +10 once | Pending 1 and 30 points, then 4 attempts, 40 points, 43633 ms | Pass | [Pending](android/11-offline.png), [Refresh](android/13-after.png), [SQL](android/api-sql.txt) | D2, D7 |
+| A3 Recovery | Active teacher and API | Stop PostgreSQL, refresh, restart, retry | Clear old report and recover | 503 with Retry, then 200 with 40 points | Pass | [Outage](android/14-outage.png), [Recovery](android/15-recovered.png) | D2, D7 |
+| A4 Accessible portrait | Populated report | Rotate and enable all display preferences, expand | Readable totals and activities | Two columns, all activities visible | Pass | [Portrait](android/16-portrait.png) | D1, D8 |
+| A5 Learner integration | Android integration runner | Run repository tablet journey with injected authentication | Counting reward and logout | Passed at 1280 × 800 | Pass | [Log](android/integration.txt) | D1, D8 |
+| A6 Clip completion | Bundled audio and test APK | Play each clip to completion | Nine completion events | All nine reported | Pass | [Log](android/integration.txt) | D5 |
 
-No APK, device footage, clipboard round-trip, physical audio or latency claim. Stopping the database exercised API failure handling. A complete Express process outage on Android remains unverified.
+The integration runner’s two tests are separate from the 55 host tests. No release APK, physical hardware, clipboard round-trip, audible playback quality or latency measurement was assessed.
