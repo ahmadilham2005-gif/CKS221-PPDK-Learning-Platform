@@ -38,15 +38,15 @@ class _GateState extends State<SessionGate> {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorSchemeSeed: const Color(0xff005757),
-          scaffoldBackgroundColor: const Color(0xfff2faf7),
-        ),
-        home: const SessionGate(audio: true),
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorSchemeSeed: const Color(0xff005757),
+        scaffoldBackgroundColor: const Color(0xfff2faf7),
       ),
-    );
+      home: const SessionGate(audio: true),
+    ),
+  );
 }
 
 typedef RecordLesson = Future<int?> Function(
@@ -225,7 +225,8 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                                 tooltip: muted ? 'Turn sound on' : 'Mute sound',
                                 style: IconButton.styleFrom(
                                     minimumSize: const Size.square(56)),
-                                onPressed: () => setState(() => Cues.setMuted(!muted)),
+                                onPressed: () =>
+                                    setState(() => Cues.setMuted(!muted)),
                                 icon: Icon(
                                     muted ? Icons.volume_off : Icons.volume_up))
                           ]),
@@ -240,10 +241,10 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                           Text('$failed results could not be saved')
                       ],
                       const SizedBox(height: 20),
-                        const Text('Choose an activity',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 32)),
+                      const Text('Choose an activity',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 32)),
                       Semantics(
                           liveRegion: true,
                           child: Padding(

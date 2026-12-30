@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../lib/core/feedback/cues.dart';
-import '../lib/features/activities/activity_player.dart';
-import '../lib/features/activities/learning_activity.dart';
+import 'package:ppdk_learning/core/feedback/cues.dart';
+import 'package:ppdk_learning/features/activities/activity_player.dart';
+import 'package:ppdk_learning/features/activities/learning_activity.dart';
 
 void main() {
   const keys = {

@@ -81,7 +81,8 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
           next = Timer(
             const Duration(milliseconds: 1450),
             () {
-              if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+              if (WidgetsBinding.instance.lifecycleState ==
+                  AppLifecycleState.resumed) {
                 Cues.prompt(game.id, step);
               }
             },
@@ -238,9 +239,8 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
                   LayoutBuilder(
                     builder: (_, box) {
                       final narrow = box.maxWidth < 540;
-                      final width = narrow
-                          ? box.maxWidth
-                          : (box.maxWidth - 32) / 3;
+                      final width =
+                          narrow ? box.maxWidth : (box.maxWidth - 32) / 3;
                       return Wrap(
                         spacing: 16,
                         runSpacing: 12,
@@ -267,9 +267,8 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
                                     ? null
                                     : () => choose(index, value),
                                 child: Flex(
-                                  direction: narrow
-                                      ? Axis.horizontal
-                                      : Axis.vertical,
+                                  direction:
+                                      narrow ? Axis.horizontal : Axis.vertical,
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
@@ -315,8 +314,8 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
                           result == null
                               ? ' '
                               : result!
-                              ? 'Well done!'
-                              : 'Try again',
+                                  ? 'Well done!'
+                                  : 'Try again',
                           style: TextStyle(
                             fontSize: 25,
                             fontWeight: FontWeight.w700,

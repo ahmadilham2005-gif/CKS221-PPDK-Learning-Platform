@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ppdk_learning/main.dart';
 
-Future<void> exerciseTablet(WidgetTester t, {bool rotate = false}) async {
+Future<void> exerciseTablet(WidgetTester t,
+    {bool rotate = false, bool audio = false}) async {
   await t.pumpWidget(MaterialApp(
       home: SessionGate(
+          audio: audio,
           authenticate: (u, p) async =>
               (token: 'test', userId: '1', role: 'child'))));
   await t.pumpAndSettle();
@@ -28,6 +30,10 @@ Future<void> exerciseTablet(WidgetTester t, {bool rotate = false}) async {
       .map((s) => t.getTopLeft(find.widgetWithText(FilledButton, s)).dy);
   expect(positions.toSet().length, 1);
   await tap('Count the stars');
+  // Native audio preparation can outlast the last scheduled Flutter frame.
+  for (var i = 0; i < 150 && find.text('2').evaluate().isEmpty; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
   await tap('2');
   if (rotate) {
     t.view.physicalSize = const Size(800, 1280);
