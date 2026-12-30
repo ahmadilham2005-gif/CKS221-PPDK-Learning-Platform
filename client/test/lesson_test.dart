@@ -4,7 +4,7 @@ import 'package:ppdk_learning/main.dart';
 
 void main() {
   Future<void> choose(WidgetTester t, String label) async {
-    final target = find.text(label);
+    final target = label == 'Home' ? find.byTooltip(label) : find.text(label);
     await t.ensureVisible(target);
     await t.tap(target);
     await t.pumpAndSettle();
