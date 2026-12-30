@@ -4,6 +4,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  audioplayers: 6.8.1
   http: ^1.7.0
 dev_dependencies:
   integration_test:
@@ -13,3 +14,6 @@ dev_dependencies:
     sdk: flutter
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/audio/

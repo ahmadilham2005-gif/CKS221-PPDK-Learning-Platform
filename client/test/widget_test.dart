@@ -6,8 +6,9 @@ import 'package:ppdk_learning/main.dart';
 
 void main() {
   testWidgets('retry then earn once', (t) async {
-    await t.pumpWidget(const MaterialApp(home: Lesson()));
+    await t.pumpWidget(const MaterialApp(home: Scaffold(body: Lesson())));
     for (final s in ['Letter match', 'B', 'A', 'B']) {
+      await t.ensureVisible(find.text(s));
       await t.tap(find.text(s));
       await t.pumpAndSettle();
     }

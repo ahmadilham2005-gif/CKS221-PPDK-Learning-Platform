@@ -1,6 +1,8 @@
 import 'shared/reading_view.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'dart:async';
+import 'core/feedback/cues.dart';
+import 'features/activities/activity_player.dart';
 
 import 'features/activities/learning_activity.dart';
 
@@ -8,7 +10,8 @@ import 'core/auth/api.dart';
 import 'core/auth/sign_in.dart';
 
 class SessionGate extends StatefulWidget {
-  const SessionGate({super.key, this.authenticate = login});
+  const SessionGate({super.key, this.authenticate = login, this.audio = false});
+  final bool audio;
   final Future<Session> Function(String, String) authenticate;
   @override
   State<SessionGate> createState() => _GateState();
@@ -26,28 +29,32 @@ class _GateState extends State<SessionGate> {
                 authenticate: widget.authenticate,
                 onLogin: (value) => setState(() => session = value))
             : s.role == 'child'
-                ? const Lesson()
+                ? Lesson(audio: widget.audio)
                 : const Center(
                     child: Text('Staff reports are awaiting integration.')));
   }
 }
 
-void main() => runApp(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorSchemeSeed: const Color(0xff005757),
-          scaffoldBackgroundColor: const Color(0xfff2faf7),
-        ),
-        home: const SessionGate(),
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorSchemeSeed: const Color(0xff005757),
+        scaffoldBackgroundColor: const Color(0xfff2faf7),
       ),
-    );
+      home: const SessionGate(audio: true),
+    ),
+  );
+}
 
 typedef RecordLesson = Future<int?> Function(
     String id, int total, int durationMs);
 
 class Lesson extends StatefulWidget {
-  const Lesson({super.key, this.record});
+  const Lesson({super.key, this.record, this.audio = false});
+  final bool audio;
   final RecordLesson? record;
   @override
   State<Lesson> createState() => _LessonState();
@@ -56,8 +63,9 @@ class Lesson extends StatefulWidget {
 class _LessonState extends State<Lesson> with WidgetsBindingObserver {
   LearningActivity? game;
   final timer = Stopwatch();
-  int step = 0, points = 0, pending = 0, failed = 0, saving = 0;
-  bool muted = false;
+  int points = 0, pending = 0, failed = 0, saving = 0;
+  bool opening = false;
+  bool get muted => Cues.muted.value;
   int? confirmedPoints;
   String feedback = '';
   @override
@@ -70,6 +78,8 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     timer.stop();
+    Cues.stop();
+    if (widget.audio) unawaited(Cues.dispose());
     super.dispose();
   }
 
@@ -78,11 +88,22 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
     if (game != null && state == AppLifecycleState.resumed) {
       timer.start();
     } else {
+      Cues.stop();
       timer.stop();
     }
   }
 
-  void open(LearningActivity? activity) {
+  Future<void> open(LearningActivity? activity) async {
+    if (opening) return;
+    if (activity != null && widget.audio) {
+      opening = true;
+      try {
+        await Cues.init();
+      } finally {
+        opening = false;
+      }
+      if (!mounted) return;
+    }
     timer
       ..stop()
       ..reset();
@@ -91,7 +112,6 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
     }
     setState(() {
       game = activity;
-      step = 0;
       feedback = '';
     });
   }
@@ -120,37 +140,15 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
     }
   }
 
-  void answer(LearningActivity current, int index, String value) {
-    if (current != game || index != step) return;
-    if (const bool.fromEnvironment('PPDK_TIMING')) {
-      final watch = Stopwatch()..start();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          debugPrint(
-              'PPDK answer-to-postframe us=${watch.elapsedMicroseconds}');
-        }
-      });
-    }
-    if (!muted) {
-      SystemSound.play(SystemSoundType.click);
-    }
+  void finish(LearningActivity current) {
+    if (game != current) return;
+    timer.stop();
     setState(() {
-      if (value != current.rounds[index].$3) {
-        feedback = 'Try again';
-        return;
-      }
-      feedback = 'Well done!';
-      if (++step == current.rounds.length) {
-        timer.stop();
-        points += 10;
-        feedback = 'You earned 10 points!';
-        game = null;
-        step = 0;
-      }
+      points += 10;
+      feedback = 'You earned 10 points!';
+      game = null;
     });
-    if (game == null) {
-      save(current, timer.elapsedMilliseconds);
-    }
+    unawaited(save(current, timer.elapsedMilliseconds));
   }
 
   Widget tile(String label, VoidCallback action, {LearningActivity? activity}) {
@@ -195,32 +193,20 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
         ]));
   }
 
-  Widget prompt(LearningActivity g, int index) {
-    final question = g.rounds[index].$1;
-    if (g.id == 'numeracy' && RegExp(r'^[?\s\u2605]+$').hasMatch(question)) {
-      final count = question.replaceAll(RegExp(r'\s'), '').length;
-      return Column(children: [
-        const Text('Count the stars',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-        Wrap(alignment: WrapAlignment.center, children: [
-          for (int i = 0; i < count; i++)
-            const Icon(Icons.star_rounded,
-                size: 64, color: Color(0xff804500), semanticLabel: 'Star')
-        ])
-      ]);
-    }
-    return Text(question,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 34));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final g = game, index = step;
+    final g = game;
+    if (g != null) {
+      return ActivityPlayer(
+        key: ValueKey(g.id),
+        activity: g,
+        onHome: () => open(null),
+        onComplete: () => finish(g),
+      );
+    }
     return SafeArea(
         child: Center(
             child: SingleChildScrollView(
-                key: ValueKey(g?.id),
                 padding: const EdgeInsets.all(16),
                 child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1180),
@@ -239,7 +225,8 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                                 tooltip: muted ? 'Turn sound on' : 'Mute sound',
                                 style: IconButton.styleFrom(
                                     minimumSize: const Size.square(56)),
-                                onPressed: () => setState(() => muted = !muted),
+                                onPressed: () =>
+                                    setState(() => Cues.setMuted(!muted)),
                                 icon: Icon(
                                     muted ? Icons.volume_off : Icons.volume_up))
                           ]),
@@ -254,25 +241,10 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                           Text('$failed results could not be saved')
                       ],
                       const SizedBox(height: 20),
-                      if (g == null)
-                        const Text('Choose an activity',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 32))
-                      else ...[
-                        ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 300),
-                            child: LinearProgressIndicator(
-                                value: (index + 1) / g.rounds.length,
-                                minHeight: 8,
-                                borderRadius: BorderRadius.circular(8),
-                                semanticsLabel: 'Lesson progress')),
-                        const SizedBox(height: 8),
-                        Text('Step ${index + 1} of ${g.rounds.length}',
-                            style: const TextStyle(fontSize: 20)),
-                        const SizedBox(height: 12),
-                        prompt(g, index)
-                      ],
+                      const Text('Choose an activity',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 32)),
                       Semantics(
                           liveRegion: true,
                           child: Padding(
@@ -290,22 +262,9 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                           spacing: 18,
                           runSpacing: 14,
                           children: [
-                            if (g == null)
-                              for (final a in activities)
-                                tile(a.title, () => open(a), activity: a)
-                            else
-                              for (final v in g.rounds[index].$2)
-                                tile(v, () => answer(g, index, v))
+                            for (final a in activities)
+                              tile(a.title, () => open(a), activity: a)
                           ]),
-                      if (g != null) ...[
-                        const SizedBox(height: 22),
-                        OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(146, 60)),
-                            onPressed: () => open(null),
-                            icon: const Icon(Icons.home_rounded),
-                            label: const Text('Home'))
-                      ]
                     ])))));
   }
 }
