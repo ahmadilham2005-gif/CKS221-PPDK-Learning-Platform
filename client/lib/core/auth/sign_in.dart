@@ -23,7 +23,11 @@ class _SignInState extends State<SignIn> {
   Future<void> submit() async {
     if (busy) return;
     if (user.text.trim().isEmpty || secret.text.isEmpty) {
-      setState(() => error = 'Fill in both fields.');
+      setState(() => error = user.text.trim().isEmpty
+          ? (staff
+              ? 'Enter your username.'
+              : 'Choose a picture or enter your username.')
+          : (staff ? 'Enter your password.' : 'Enter your PIN.'));
       return;
     }
     setState(() {
@@ -150,6 +154,8 @@ class _SignInState extends State<SignIn> {
               controller: secret,
               enabled: !busy,
               obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
               keyboardType: staff ? TextInputType.text : TextInputType.number,
               onSubmitted: (_) => submit(),
               decoration: InputDecoration(
@@ -165,6 +171,7 @@ class _SignInState extends State<SignIn> {
               child: Text(busy ? 'Signing in…' : 'Sign in',
                   style: const TextStyle(fontSize: 22))),
           TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(64, 56)),
               onPressed: busy
                   ? null
                   : () => setState(() {

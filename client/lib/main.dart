@@ -58,6 +58,7 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
   final timer = Stopwatch();
   int step = 0, points = 0, pending = 0, failed = 0, saving = 0;
   bool muted = false;
+  int? confirmedPoints;
   String feedback = '';
   @override
   void initState() {
@@ -101,7 +102,13 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
     saving++;
     try {
       final result = await record(g.id, g.rounds.length, elapsed);
-      if (result == null) pending++;
+      if (!mounted) return;
+      if (result == null) {
+        pending++;
+      } else if (confirmedPoints == null || result > confirmedPoints!) {
+        // Rewards only accumulate. A slower response may contain an older total.
+        confirmedPoints = result;
+      }
     } catch (_) {
       failed++;
     } finally {
@@ -239,6 +246,8 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                       if (widget.record == null)
                         const Text('Practice only. Points reset at sign-out.')
                       else ...[
+                        if (confirmedPoints != null)
+                          Text('Confirmed total: $confirmedPoints points'),
                         if (saving > 0) const Text('Saving progress...'),
                         if (pending > 0) Text('$pending queued this session'),
                         if (failed > 0)
