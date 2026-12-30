@@ -2,12 +2,21 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-String get apiBase =>
-    const String.fromEnvironment('API_BASE', defaultValue: '') != ''
-        ? const String.fromEnvironment('API_BASE')
-        : (!kIsWeb && defaultTargetPlatform == TargetPlatform.android
-            ? 'http://10.0.2.2:3000/api'
-            : 'http://127.0.0.1:3000/api');
+String get apiBase {
+  final base = const String.fromEnvironment('API_BASE', defaultValue: '') != ''
+      ? const String.fromEnvironment('API_BASE')
+      : (!kIsWeb && defaultTargetPlatform == TargetPlatform.android
+          ? 'http://10.0.2.2:3000/api'
+          : 'http://127.0.0.1:3000/api');
+
+  final uri = Uri.parse(base);
+  if (uri.scheme != 'https' &&
+      !(uri.scheme == 'http' &&
+          const ['10.0.2.2', '127.0.0.1', 'localhost'].contains(uri.host))) {
+    throw const FormatException('Remote API requires HTTPS.');
+  }
+  return base;
+}
 
 typedef Session = ({String userId, String token, String role});
 Future<Session> login(String username, String password,

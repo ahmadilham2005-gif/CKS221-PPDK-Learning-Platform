@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import 'shared/progress_sync.dart';
+import 'shared/reports.dart';
 import 'shared/reading_view.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
@@ -10,7 +13,12 @@ import 'core/auth/api.dart';
 import 'core/auth/sign_in.dart';
 
 class SessionGate extends StatefulWidget {
-  const SessionGate({super.key, this.authenticate = login, this.audio = false});
+  const SessionGate(
+      {super.key,
+      this.authenticate = login,
+      this.connected = false,
+      this.audio = false});
+  final bool connected;
   final bool audio;
   final Future<Session> Function(String, String) authenticate;
   @override
@@ -19,19 +27,43 @@ class SessionGate extends StatefulWidget {
 
 class _GateState extends State<SessionGate> {
   Session? session;
+  ProgressSync? sync;
+  void change(Session? value) {
+    sync?.dispose();
+    sync = null;
+    if (widget.connected &&
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android &&
+        value?.role == 'child') {
+      sync = ProgressSync(apiBase, value!.userId, value.token);
+      unawaited(sync!.flush());
+    }
+    setState(() => session = value);
+  }
+
+  @override
+  void dispose() {
+    sync?.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = session;
     return ReadingView(
-        onLogout: s == null ? null : () => setState(() => session = null),
+        onLogout: s == null ? null : () => change(null),
         child: s == null
-            ? SignIn(
-                authenticate: widget.authenticate,
-                onLogin: (value) => setState(() => session = value))
+            ? SignIn(authenticate: widget.authenticate, onLogin: change)
             : s.role == 'child'
-                ? Lesson(audio: widget.audio)
-                : const Center(
-                    child: Text('Staff reports are awaiting integration.')));
+                ? Lesson(
+                    key: ValueKey(s.userId),
+                    audio: widget.audio,
+                    sync: sync,
+                    record: sync?.record)
+                : s.role == 'teacher' && widget.connected
+                    ? ReportsPage(baseUrl: apiBase, token: s.token)
+                    : const Center(
+                        child: Text('Staff account • No learner activities')));
   }
 }
 
@@ -44,7 +76,7 @@ void main() {
         colorSchemeSeed: const Color(0xff005757),
         scaffoldBackgroundColor: const Color(0xfff2faf7),
       ),
-      home: const SessionGate(audio: true),
+      home: const SessionGate(audio: true, connected: true),
     ),
   );
 }
@@ -53,8 +85,9 @@ typedef RecordLesson = Future<int?> Function(
     String id, int total, int durationMs);
 
 class Lesson extends StatefulWidget {
-  const Lesson({super.key, this.record, this.audio = false});
+  const Lesson({super.key, this.record, this.sync, this.audio = false});
   final bool audio;
+  final ProgressSync? sync;
   final RecordLesson? record;
   @override
   State<Lesson> createState() => _LessonState();
@@ -85,6 +118,7 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(widget.sync?.flush());
     if (game != null && state == AppLifecycleState.resumed) {
       timer.start();
     } else {
@@ -232,6 +266,24 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                           ]),
                       if (widget.record == null)
                         const Text('Practice only. Points reset at sign-out.')
+                      else if (widget.sync case final ProgressSync sync)
+                        ListenableBuilder(
+                            listenable: sync,
+                            builder: (_, child) => Column(children: [
+                                  if (sync.confirmed != null)
+                                    Text(
+                                        'Confirmed total: ${sync.confirmed} points'),
+                                  if (sync.pending > 0)
+                                    Text('Pending: ${sync.pending}'),
+                                  if (sync.problem != null) Text(sync.problem!),
+                                  if (sync.rejected > 0)
+                                    Text(
+                                        'Rejected: ${sync.rejected}. Contact your teacher.'),
+                                  if (failed > 0)
+                                    Text('Could not save locally: $failed'),
+                                  if (saving > 0 && sync.pending == 0)
+                                    const Text('Saving progress...'),
+                                ]))
                       else ...[
                         if (confirmedPoints != null)
                           Text('Confirmed total: $confirmedPoints points'),
