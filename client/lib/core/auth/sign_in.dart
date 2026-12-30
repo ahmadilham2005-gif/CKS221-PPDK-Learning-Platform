@@ -1,3 +1,4 @@
+import '../../shared/learning_theme.dart';
 import 'package:flutter/material.dart';
 import 'api.dart';
 
@@ -66,15 +67,17 @@ class _SignInState extends State<SignIn> {
         MediaQuery.textScalerOf(context).scale(20) <= 26;
     final profiles = Column(mainAxisSize: MainAxisSize.min, children: [
       if (staff && wide)
-        const Icon(Icons.school_rounded, size: 84, color: Color(0xff005757)),
+        const Icon(Icons.school_rounded, size: 84, color: ocean),
       Text('PPDK Learning',
           textAlign: TextAlign.center,
           style: TextStyle(
               fontSize: wide ? 40 : 32,
               fontWeight: FontWeight.bold,
-              color: Color(0xff004d47))),
+              color: navy)),
       const SizedBox(height: 24),
       if (!staff) ...[
+        if (wide)
+          const Text('Welcome!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
         const Text('Choose your picture',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 21)),
         const SizedBox(height: 12),
@@ -87,14 +90,14 @@ class _SignInState extends State<SignIn> {
                 (
                   'Sun',
                   Icons.wb_sunny,
-                  Color(0xff985000),
+                  const Color(0xffffefbf),
                   const String.fromEnvironment('SUN_USER',
                       defaultValue: 'child1')
                 ),
                 (
                   'Moon',
                   Icons.nightlight_round,
-                  Color(0xff393886),
+                  const Color(0xffeae4ff),
                   const String.fromEnvironment('MOON_USER',
                       defaultValue: 'child2')
                 )
@@ -116,15 +119,20 @@ class _SignInState extends State<SignIn> {
                                 width: user.text == item.$4 ? 3 : 1,
                                 color: MediaQuery.highContrastOf(context)
                                     ? Colors.black
-                                    : const Color(0xff21665e)),
+                                    : ocean),
                             minimumSize: wide
                                 ? const Size(148, 154)
                                 : const Size(118, 100),
                             backgroundColor: user.text == item.$4
-                                ? const Color(0xffc2ede2)
-                                : Colors.white),
+                                ? const Color(0xffcde4ff)
+                                : MediaQuery.highContrastOf(context)
+                                    ? Colors.white
+                                    : item.$3),
                         child: Column(children: [
-                          Icon(item.$2, size: wide ? 66 : 44, color: item.$3),
+                          if (MediaQuery.highContrastOf(context))
+                            Icon(item.$2, size: wide ? 66 : 44, color: Colors.black)
+                          else
+                            ProfilePicture(sun: item.$1 == 'Sun', size: wide ? 86 : 56),
                           if (user.text == item.$4)
                             const Icon(Icons.check_circle, size: 22),
                           Text(item.$1, style: const TextStyle(fontSize: 20))

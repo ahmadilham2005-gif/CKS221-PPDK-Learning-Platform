@@ -1,3 +1,4 @@
+import '../../shared/learning_theme.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,7 +8,7 @@ import 'exercise.dart';
 import 'pictures.dart';
 
 const _ink = Color(0xff143952);
-const _teal = Color(0xff00695f);
+
 
 /// Mount after Cues.init(). The host owns timing, points and navigation.
 class ActivityPlayer extends StatefulWidget {
@@ -99,8 +100,8 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
         icon: Icon(icon, size: 30),
         style: IconButton.styleFrom(
           minimumSize: const Size.square(60),
-          backgroundColor: const Color(0xffd9f1eb),
-          foregroundColor: _teal,
+          backgroundColor: const Color(0xffdbeaff),
+          foregroundColor: ocean,
         ),
         onPressed: action,
       );
@@ -117,7 +118,7 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
       _ => null,
     };
     return ColoredBox(
-      color: const Color(0xfff3faf8),
+      color: MediaQuery.highContrastOf(context) ? Colors.white : sky,
       child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -153,13 +154,13 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
                               children: [
                                 for (int i = 0; i < game.rounds.length; i++)
                                   Container(
-                                    width: 26,
-                                    height: 7,
+                                    width: 30,
+                                    height: 10,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(5),
                                       color: i <= index
-                                          ? _teal
-                                          : const Color(0xffbedbd5),
+                                          ? ocean
+                                          : const Color(0xffc3d7ee),
                                     ),
                                   ),
                               ],
@@ -221,7 +222,7 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
                           ? const Icon(
                               Icons.wash_rounded,
                               size: 102,
-                              color: _teal,
+                              color: ocean,
                             )
                           : Picture(picture, size: 112),
                     ),
@@ -253,12 +254,14 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
                                 style: FilledButton.styleFrom(
                                   backgroundColor: Colors.white,
                                   foregroundColor: _ink,
-                                  minimumSize: Size(0, narrow ? 80 : 148),
+                                  minimumSize: Size(0, narrow ? 84 : 152),
                                   padding: const EdgeInsets.all(12),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(24),
-                                    side: const BorderSide(
-                                      color: _teal,
+                                    side: BorderSide(
+                                      color: MediaQuery.highContrastOf(context)
+                                          ? Colors.black
+                                          : ocean,
                                       width: 2.5,
                                     ),
                                   ),
@@ -307,7 +310,7 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
                             result!
                                 ? Icons.check_circle
                                 : Icons.refresh_rounded,
-                            color: result! ? _teal : const Color(0xff933e08),
+                            color: result! ? mintInk : const Color(0xff933e08),
                             size: 32,
                           ),
                         Text(
@@ -321,7 +324,7 @@ class _ActivityPlayerState extends State<ActivityPlayer> {
                             fontWeight: FontWeight.w700,
                             color: result == false
                                 ? const Color(0xff933e08)
-                                : _teal,
+                                : mintInk,
                           ),
                         ),
                       ],

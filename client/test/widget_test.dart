@@ -1,3 +1,4 @@
+import 'package:ppdk_learning/shared/learning_theme.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ppdk_learning/features/teacher/reports.dart';
@@ -8,6 +9,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ppdk_learning/main.dart';
 
 void main() {
+  testWidgets('Tablet profiles retain labels when contrast changes', (t) async {
+    t.view.physicalSize = const Size(1280, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await t.pumpWidget(MaterialApp(
+        theme: learningTheme(), home: const SessionGate()));
+    expect(find.byType(ProfilePicture), findsNWidgets(2));
+    await t.tap(find.byTooltip('Display settings'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('High contrast'));
+    await t.pumpAndSettle();
+    expect(find.byType(ProfilePicture), findsNothing);
+    expect(find.text('Sun'), findsOneWidget);
+    expect(find.text('Moon'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('retry then earn once', (t) async {
     await t.pumpWidget(const MaterialApp(home: Scaffold(body: Lesson())));
     for (final s in ['Letter match', 'B', 'A', 'B']) {

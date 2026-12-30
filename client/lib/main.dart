@@ -1,3 +1,4 @@
+import 'shared/learning_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'core/sync/progress_sync.dart';
 import 'features/teacher/reports.dart';
@@ -71,10 +72,7 @@ void main() {
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xff005757),
-        scaffoldBackgroundColor: const Color(0xfff2faf7),
-      ),
+      theme: learningTheme(),
       home: const SessionGate(audio: true, connected: true),
     ),
   );
@@ -190,10 +188,10 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
     final width = (size.width.clamp(900, 1200) - 96) / 3;
     final bold = MediaQuery.highContrastOf(context);
     final (icon, bg, ink) = switch (activity?.id) {
-      'literacy' => (Icons.menu_book_rounded, 0xffd2eee5, 0xff064e43),
-      'numeracy' => (Icons.star_rounded, 0xffffedbd, 0xff674200),
-      'living' => (Icons.water_drop_rounded, 0xffdce9ff, 0xff163f74),
-      _ => (Icons.extension, 0xff005757, 0xffffffff)
+      'literacy' => (Icons.menu_book_rounded, 0xffe9e0ff, 0xff482884),
+      'numeracy' => (Icons.star_rounded, 0xffffe597, 0xff613800),
+      'living' => (Icons.water_drop_rounded, 0xffbff3f4, 0xff005365),
+      _ => (Icons.extension, 0xff1656ad, 0xffffffff)
     };
     return FilledButton(
         style: FilledButton.styleFrom(
@@ -208,12 +206,22 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
             backgroundColor: bold ? Colors.black : Color(bg),
             foregroundColor: bold ? Colors.white : Color(ink),
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18)),
         onPressed: action,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (activity != null) ...[
-            Icon(icon, size: wide ? 76 : 44),
+            if (bold)
+              Icon(icon, size: wide ? 76 : 44)
+            else
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                    shape: BoxShape.circle, color: Colors.white),
+                child: Padding(
+                  padding: EdgeInsets.all(wide ? 12 : 7),
+                  child: Icon(icon, size: wide ? 70 : 42, color: Color(ink)),
+                ),
+              ),
             const SizedBox(height: 10)
           ],
           Text(label,
@@ -249,7 +257,7 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                           spacing: 16,
                           children: [
                             const Icon(Icons.stars_rounded,
-                                color: Color(0xff825100), size: 32),
+                                color: Color(0xffa15a00), size: 32),
                             Text('Session: $points points',
                                 style: const TextStyle(
                                     fontSize: 19, fontWeight: FontWeight.w600)),
@@ -306,7 +314,7 @@ class _LessonState extends State<Lesson> with WidgetsBindingObserver {
                                       fontWeight: FontWeight.bold,
                                       color: feedback == 'Try again'
                                           ? const Color(0xff893000)
-                                          : const Color(0xff005757))))),
+                                          : mintInk)))),
                       Wrap(
                           alignment: WrapAlignment.center,
                           spacing: 18,

@@ -1,3 +1,4 @@
+import 'learning_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Device preferences survive sign-out, but never hold a learner's identity.
@@ -18,7 +19,7 @@ class _ReadingState extends State<ReadingView> {
     final quiet = still || media.disableAnimations;
     final base = Theme.of(context);
     final theme = base.copyWith(
-        scaffoldBackgroundColor: bold ? Colors.white : const Color(0xfff2faf7),
+        scaffoldBackgroundColor: bold ? Colors.white : sky,
         colorScheme: bold
             ? const ColorScheme.highContrastLight(
                 primary: Colors.black, onPrimary: Colors.white)
@@ -57,7 +58,7 @@ class _ReadingState extends State<ReadingView> {
                 body: SafeArea(
                     child: Column(children: [
               Material(
-                  color: bold ? Colors.white : const Color(0xffe1f2ee),
+                  color: bold ? Colors.white : const Color(0xffdceeff),
                   child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Row(children: [
