@@ -1,5 +1,8 @@
 const express = require('express');
 function createApp(db,key) {
+  // pg removes broken idle clients. Handle the notification so Node stays
+  // alive and the next request can obtain a fresh connection after restart.
+  db.on('error', () => console.warn('PostgreSQL idle connection lost.'));
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({limit:'8kb'}));

@@ -1,0 +1,9 @@
+login 200
+progress 200
+PostgreSQL stopped. API exit code: null
+progress 503
+login 503
+progress 200
+progress 200
+login 200
+PASS same Node process and original JWT. Replay 10, new completion 20.
