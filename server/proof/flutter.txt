@@ -1,0 +1,29 @@
+00:00 +0: loading client/test/auth_test.dart
+00:00 +0: client/test/auth_test.dart: POST login uses contract
+00:00 +1: client/test/auth_test.dart: reject 401 
+00:00 +2: client/test/auth_test.dart: reject 200 {"token":"abc","userId":"42","role":"other"}
+00:00 +3: client/test/auth_test.dart: reject 200 {}
+00:00 +4: client/test/auth_test.dart: child sign-in and logout
+00:02 +5: client/test/auth_test.dart: child sign-in and logout
+00:04 +6: client/test/auth_test.dart: child sign-in and logout
+00:04 +7: client/test/session_test.dart: Rejected login clears PIN and allows retry without staff access
+00:05 +8: client/test/session_test.dart: Rejected login clears PIN and allows retry without staff access
+00:05 +9: client/test/session_test.dart: Rejected login clears PIN and allows retry without staff access
+00:05 +10: client/test/session_test.dart: Rejected login clears PIN and allows retry without staff access
+00:05 +11: client/test/session_test.dart: Rejected login clears PIN and allows retry without staff access
+00:05 +12: client/test/tablet_test.dart: Landscape 1024 and portrait preserve lesson
+00:06 +13: client/test/tablet_test.dart: Landscape 1024 and portrait preserve lesson
+Tablet test logical size: Size(1024.0, 600.0)
+00:06 +14: client/test/widget_test.dart: Slow saves never block play or roll back a confirmed total
+00:06 +15: client/test/session_test.dart: Display choices preserve lesson but sessions never share points
+00:07 +15: client/test/tablet_test.dart: Landscape 1280 and portrait preserve lesson
+Tablet test logical size: Size(1280.0, 800.0)
+00:07 +16: client/test/session_test.dart: Display choices preserve lesson but sessions never share points
+00:07 +17: client/test/widget_test.dart: Staff login rejects child role and clears credentials on logout
+00:08 +17: client/test/tablet_test.dart: Landscape 1920 and portrait preserve lesson
+Tablet test logical size: Size(1920.0, 800.0)
+00:08 +18: client/test/widget_test.dart: Staff login rejects child role and clears credentials on logout
+00:08 +19: All tests passed!
+00:00 +0: loading client/test/screen_test.dart
+00:00 +0: Sun signs in through the real API and reaches the activity menu
+00:02 +1: All tests passed!

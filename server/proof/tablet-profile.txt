@@ -1,0 +1,6 @@
+PPDK_Tablet_10_1 10.1in WXGA (Tablet) 1280 x 800 landscape, 160 dpi
+hw.lcd.width = 1280
+hw.lcd.height = 800
+hw.lcd.density = 160
+hw.initialOrientation = landscape
+Profile and QEMU configuration only. Hardware acceleration unavailable in workspace. Software launch did not confirm boot or app installation.

@@ -16,7 +16,7 @@ This installs dependencies in server, creates a temporary loopback-only
 PostgreSQL cluster with a random password, runs both test suites and shuts
 the cluster down. No manual demo credentials are needed for this check.
 Use -SqlOnly to skip npm and the HTTP suite. The full run should report
-8 passed with zero skipped. A skipped HTTP test is incomplete evidence.
+9 passed with zero skipped. A skipped HTTP test is incomplete evidence.
 Use the following separate setup for the persistent classroom demo.
 
 Use an empty synthetic demo database. Configure PGHOST, PGPORT, PGUSER and
@@ -68,7 +68,7 @@ adapter and synthetic rows. Test switches are independent.
 
 Observed on Node 26.15.1, npm 11.21.3 and PostgreSQL 18.6 with both test
 switches enabled on a disposable cluster. From server, node --test --test-reporter=spec
-passed 8 tests with zero failures or skips. See test-results.txt.
+passed 9 tests with zero failures or skips. See test-results.txt.
 Installed versions were express 5.3.0, pg 8.23.1, bcryptjs 3.0.3 and jsonwebtoken 9.0.3.
 Unit tests use doubles. The separate live HTTP suite uses real signing,
 bcrypt, Express and pg on an ephemeral loopback port. It checks both 403s,
@@ -79,3 +79,36 @@ The feature/arif-api starter commit 7e3955b5 lists no database migration.
 Two real psql sessions returned 30/30 for one concurrent retry and 40/50
 for distinct submissions. This covers repository concurrency independently
 of the HTTP driver. Use an empty demo DB.
+
+## Windows demo and integration evidence
+
+Run node demo.js from server with PostgreSQL 18 and installed dependencies.
+The first prompt creates a private local DB passphrase. Reuse it on subsequent
+runs. The second chooses the four-digit Sun PIN for this run. Use synthetic
+values only. The cluster lives in %LOCALAPPDATA%\PPDK-Group9-Demo on loopback
+55494. Startup reseeds demo password hashes without clearing attempts.
+Unspecified staff and Moon credentials are randomized. Ctrl+C stops the demo.
+The restart check used environment credentials in an isolated test directory.
+The interactive prompts and RunAndroid.cmd still require Windows host testing.
+RunAndroid.cmd starts a dedicated 10.1-inch WXGA tablet automatically and
+targets emulator-5574. Use Ilham's integration client alongside server.
+Keep port 5574 available. A phone can remain open on a different port.
+The launcher checks PPDK_Tablet_10_1, 1280 x 800 and 160 dpi before starting
+the API. Choose Sun after the app opens. RunAndroid.cmd --software requests
+slow CPU emulation if acceleration is unavailable. Android SDK command-line
+tools and the Google Play x86_64 API 37.0 image are needed on a new computer.
+The AVD uses C:\workspace\PPDK-Tablet\avd on Arif's PC and a separate local
+app data directory on a fresh installation. Launch via this script because
+Android Studio's default Device Manager may not list this isolated AVD.
+The launcher test uses simulated ADB responses and does not prove app startup.
+
+Proof files cover integration commit 3fb0c600. The host ran flutter test
+--no-pub --dart-define=API_BASE=http://127.0.0.1:3000/api with a scratch
+override of http 1.6.0 (1.7.0 unavailable offline). The 18 existing tests
+and live_test.dart passed. The separate screen_test.dart captured the activity
+menu at 1280x800 using a real pre-fetched Sun session injected into SessionGate.
+These two optional test sources belong in a temporary client/test copy only.
+They need a running seeded API and matching process environment variables.
+The screenshot also needs FLUTTER_ROOT. No Android screenshot or sync claim.
+Logs omit the local path prefix. Android Gradle rejected the Flutter plugin
+directory. Staff screens and offline sync remain pending in the client.
