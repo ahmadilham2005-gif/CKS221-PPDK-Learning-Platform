@@ -6,3 +6,5 @@ build/
 local.properties
 *.jks
 *.sqlite*
+
+.flutter-plugins-dependencies
