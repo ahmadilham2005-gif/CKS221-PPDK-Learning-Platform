@@ -1,0 +1,8 @@
+{"t":0.001,"route":"login","status":200,"role":"child","user":"child1"}
+{"t":4.013,"route":"teacher/reports","status":403,"body":{"error":"Forbidden"}}
+{"t":9.006,"route":"admin","status":403,"body":{"error":"Forbidden"}}
+{"t":14.343,"route":"progress","status":200,"id":"0e240525","total":10,"attempts":1,"points":10}
+{"t":20.022,"route":"progress","status":200,"id":"0e240525","total":10,"attempts":1,"points":10}
+{"t":26.06,"classes":[{"class_id":"A","n":1},{"class_id":"B","n":1}]}
+{"t":31.019,"route":"teacher/reports","status":200,"body":{"rows":[{"userId":"child1","name":"Sun","activityId":"literacy","attempts":1,"points":10,"durationMs":1500}]}}
+{"t":40.003,"end":true}

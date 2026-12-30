@@ -1,0 +1,8 @@
+PPDK Group 9 | Arif | Optional voiceover
+00-04  I'm signing in as Sun, a synthetic learner.
+04-09  The API checks the learner's role and blocks access to teacher reports.
+09-14  The same child token can't open the admin page either.
+14-20  One literacy exercise earns ten points. PostgreSQL stores a single row for this attempt.
+20-26  When I send the same attempt again, the API accepts it. The total stays at ten.
+26-31  A learner from class B also completes an exercise. Both classes now have results.
+31-40  The class A teacher can open the report, but only Sun appears. The server filters the results using the teacher's assigned class.

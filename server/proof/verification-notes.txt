@@ -1,0 +1,35 @@
+PPDK Group 9 | Arif | 30 December 2026
+Android recovery: isolated debug app com.example.ppdk_learning.arifqa.
+Ilham integration ZIP, real TabletProgress adapter, sqflite and HTTP login.
+The test calls record() directly, without tapping through lessons. A one-time
+test route supplies a random synthetic PIN on a disposable local cluster.
+No production route changed. PostgreSQL was stopped after the first 200
+and restarted after a 503. The API stayed alive. The tablet retried without
+a manual flush. See tablet-run.txt. Retest if the team replaces the adapter.
+
+The silent MP4 visualizes a separate timed live API run with English captions.
+It is not Android screen capture. live.jsonl contains the recorded events.
+Two synthetic learners are in separate classes. One repeated attempt stays
+at 10 points, and teacher1 sees only Sun. Optional narration is included.
+Backend commit 5d5df5838b60416181ee6a42c96a508ff28fd8c0.
+The QA scripts have been relocated to server/qa with relative paths.
+No credentials or signing keys are included.
+
+
+Reproduction
+Use Node, npm, PostgreSQL 18 tools and Flutter on PATH. Run npm ci in server.
+From the repository root, node server/qa/film.js captures a new timed API
+trace. The original trace and the separately rendered MP4 remain unchanged.
+New logs use the printed temporary path prefix followed by -live.jsonl
+or -tablet.txt. Each script starts its own disposable PostgreSQL cluster.
+
+For the Android test on Windows, copy the client from Ilham's December 30
+integration ZIP into work/android-recovery under the repository root.
+The starter client alone lacks the interim SQLite queue. In this test copy,
+set applicationId to com.example.ppdk_learning.arifqa in android/app/build.gradle.kts.
+Keep the namespace unchanged. In android/app/src/main/AndroidManifest.xml
+use com.example.ppdk_learning.MainActivity for the launcher activity.
+Copy server/qa/arif_test.dart into work/android-recovery/integration_test/.
+Run server/qa/TabletRecovery.cmd on the dedicated test tablet. The Flutter
+test runner can clear the test app's data. Never use a production database.
+The checked-in Android evidence was collected before the path changes.
