@@ -1,0 +1,17 @@
+﻿00:00 +0: loading test/journey_test.dart
+00:00 +0: Live host teacher refresh with lesson widgets and SQL
+login
+login returned
+queue ready
+Shell: real GET 200 {"rows":[]}
+Lesson literacy rounds=2 durationMs=78 confirmed=10
+Lesson numeracy rounds=2 durationMs=67 confirmed=20
+Lesson living rounds=4 durationMs=127 confirmed=30
+Shell: real GET 200 {"rows":[{"userId":"child1","name":"Sun","activityId":"literacy","attempts":1,"points":10,"durationMs":78},{"userId":"child1","name":"Sun","activityId":"living","attempts":1,"points":10,"durationMs":127},{"userId":"child1","name":"Sun","activityId":"numeracy","attempts":1,"points":10,"durationMs":67}]}
+Lesson literacy rounds=2 durationMs=53 confirmed=null
+Shell: real GET 200 {"rows":[{"userId":"child1","name":"Sun","activityId":"literacy","attempts":1,"points":10,"durationMs":78},{"userId":"child1","name":"Sun","activityId":"living","attempts":1,"points":10,"durationMs":127},{"userId":"child1","name":"Sun","activityId":"numeracy","attempts":1,"points":10,"durationMs":67}]}
+Shell: real GET 200 {"rows":[{"userId":"child1","name":"Sun","activityId":"literacy","attempts":2,"points":20,"durationMs":131},{"userId":"child1","name":"Sun","activityId":"living","attempts":1,"points":10,"durationMs":127},{"userId":"child1","name":"Sun","activityId":"numeracy","attempts":1,"points":10,"durationMs":67}]}
+Shell: real GET 503
+Shell: real GET 200 {"rows":[{"userId":"child1","name":"Sun","activityId":"literacy","attempts":2,"points":20,"durationMs":131},{"userId":"child1","name":"Sun","activityId":"living","attempts":1,"points":10,"durationMs":127},{"userId":"child1","name":"Sun","activityId":"numeracy","attempts":1,"points":10,"durationMs":67}]}
+Shell: real GET 200 {"rows":[{"userId":"child2","name":"Moon","activityId":"literacy","attempts":1,"points":10,"durationMs":7000}]}
+00:05 +1: All tests passed!

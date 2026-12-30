@@ -1,0 +1,24 @@
+﻿00:00 +0: loading test/reports_test.dart
+00:00 +0: T01 valid authenticated report
+00:00 +1: T02 learner aggregation
+00:00 +2: T03 confirmed points
+00:00 +3: T04 attempts
+00:00 +4: T05 cumulative duration
+00:00 +5: T06 activity breakdown
+00:00 +6: T07 identical names remain separate
+00:00 +7: T08 empty report
+00:00 +8: T14 manual refresh replaces snapshot
+00:00 +9: T15 retry after service recovery
+00:00 +10: T19 logout then another teacher
+00:00 +11: T20 refresh before and after sync with repeat read
+00:01 +12: uses IDs and sums each aggregate once including milliseconds
+00:01 +13: rejects partial, inconsistent and duplicate aggregates
+00:01 +14: T11 handles 401 without showing raw content
+00:01 +15: T12 handles 403 without showing raw content
+00:01 +16: T13 handles 503 without showing raw content
+00:01 +17: T09 handles 200 without showing raw content
+00:01 +18: T17 tablet landscape retry, empty, refresh, breakdown and invalidation
+00:01 +19: T16 old response cannot replace new account or survive logout
+00:01 +20: T10 timeout clears loading on small portrait with large text
+00:01 +21: T18 portrait details with large text and expiry while open
+00:01 +22: All tests passed!

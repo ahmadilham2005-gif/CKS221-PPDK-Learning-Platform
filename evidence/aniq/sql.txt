@@ -1,0 +1,8 @@
+Direct PostgreSQL query after duplicate replay and recovery
+SELECT user_id,count(*)::int AS attempts,sum(points)::int AS points,sum(duration_ms)::int AS ms FROM progress GROUP BY user_id ORDER BY user_id
+
+Host service run (controlled durations)
+[{"user_id":"child1","attempts":4,"points":40,"ms":50000},{"user_id":"child2","attempts":1,"points":10,"ms":7000}]
+
+Live host widget journey (automated Sun taps)
+[{"user_id":"child1","attempts":4,"points":40,"ms":325},{"user_id":"child2","attempts":1,"points":10,"ms":7000}]
