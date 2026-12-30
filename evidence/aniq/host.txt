@@ -1,0 +1,14 @@
+﻿00:00 +0: loading test/host_test.dart
+00:00 +0: Live Express, PostgreSQL, SQLite and report service
+empty {"rows":[]}
+PASS child and admin forbidden, missing authorization 401
+before {"rows":[{"userId":"child1","name":"Sun","activityId":"literacy","attempts":1,"points":10,"durationMs":10000},{"userId":"child1","name":"Sun","activityId":"living","attempts":1,"points":10,"durationMs":15000},{"userId":"child1","name":"Sun","activityId":"numeracy","attempts":1,"points":10,"durationMs":12000}]}
+moon {"rows":[{"userId":"child2","name":"Moon","activityId":"literacy","attempts":1,"points":10,"durationMs":7000}]}
+pending {"rows":[{"userId":"child1","name":"Sun","activityId":"literacy","attempts":1,"points":10,"durationMs":10000},{"userId":"child1","name":"Sun","activityId":"living","attempts":1,"points":10,"durationMs":15000},{"userId":"child1","name":"Sun","activityId":"numeracy","attempts":1,"points":10,"durationMs":12000}]}
+PASS pending 1, teacher still 30
+after {"rows":[{"userId":"child1","name":"Sun","activityId":"literacy","attempts":2,"points":20,"durationMs":23000},{"userId":"child1","name":"Sun","activityId":"living","attempts":1,"points":10,"durationMs":15000},{"userId":"child1","name":"Sun","activityId":"numeracy","attempts":1,"points":10,"durationMs":12000}]}
+replay {"rows":[{"userId":"child1","name":"Sun","activityId":"literacy","attempts":2,"points":20,"durationMs":23000},{"userId":"child1","name":"Sun","activityId":"living","attempts":1,"points":10,"durationMs":15000},{"userId":"child1","name":"Sun","activityId":"numeracy","attempts":1,"points":10,"durationMs":12000}]}
+PASS timer auto retry, pending 0, replay still 40
+PASS PostgreSQL stopped, report service 503
+recovered {"rows":[{"userId":"child1","name":"Sun","activityId":"literacy","attempts":2,"points":20,"durationMs":23000},{"userId":"child1","name":"Sun","activityId":"living","attempts":1,"points":10,"durationMs":15000},{"userId":"child1","name":"Sun","activityId":"numeracy","attempts":1,"points":10,"durationMs":12000}]}
+00:03 +1: All tests passed!

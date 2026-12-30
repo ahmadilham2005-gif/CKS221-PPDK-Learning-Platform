@@ -1,0 +1,23 @@
+AVD
+PPDK_Tablet_10_1
+OK
+Android release
+17
+SDK API
+37
+CPU ABI
+x86_64
+Physical size: 1280x800
+Physical density: 160
+sys.boot_completed=1
+hw.device.name=10.1in WXGA (Tablet)
+hw.initialOrientation=landscape
+hw.lcd.density=160
+hw.lcd.height=800
+hw.lcd.width=1280
+hw.ramSize=3072
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+accel:
+0
+WHPX(10.0.26300) is installed and usable.
+accel

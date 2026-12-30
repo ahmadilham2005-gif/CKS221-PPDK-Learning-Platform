@@ -1,3 +1,6 @@
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:ppdk_learning/features/teacher/reports.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,5 +89,35 @@ void main() {
     for (final field in t.widgetList<TextField>(fields)) {
       expect(field.controller!.text, isEmpty);
     }
+  });
+  testWidgets(
+      'Only a connected teacher opens the new report and logout removes it',
+      (t) async {
+    var requests = 0;
+    await http.runWithClient(() async {
+      await t.pumpWidget(MaterialApp(
+          home: SessionGate(
+        connected: true,
+        authenticate: (u, p) async => (userId: u, role: u, token: 'test-$u'),
+      )));
+      for (final role in ['teacher', 'admin']) {
+        await tap(t, 'Staff sign-in');
+        final fields = find.byType(TextField);
+        await t.enterText(fields.first, role);
+        await t.enterText(fields.last, 'fixture');
+        await tap(t, 'Sign in');
+        expect(find.byType(ReportsPage),
+            role == 'teacher' ? findsOneWidget : findsNothing);
+        expect(requests, 1);
+        await tap(t, 'Sign out');
+        expect(find.byType(ReportsPage), findsNothing);
+      }
+    },
+        () => MockClient((req) async {
+              requests++;
+              expect(req.url.path, '/api/teacher/reports');
+              expect(req.headers['Authorization'], 'Bearer test-teacher');
+              return http.Response('{"rows":[]}', 200);
+            }));
   });
 }

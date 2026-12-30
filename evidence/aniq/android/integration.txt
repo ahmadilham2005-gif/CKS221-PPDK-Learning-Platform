@@ -1,0 +1,17 @@
+﻿Running Gradle task 'assembleDebug'...                             47.0s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...        1,896ms
+00:00 +0: Android tablet learner journey
+Tablet test logical size: Size(1280.0, 800.0)
+00:13 +1: Android finishes every bundled audio clip
+Playback completed: correct
+Playback completed: retry
+Playback completed: apple
+Playback completed: ball
+Playback completed: stars
+Playback completed: first
+Playback completed: wet
+Playback completed: scrub
+Playback completed: rinse
+00:38 +2: (tearDownAll)
+00:39 +2: All tests passed!

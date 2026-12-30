@@ -9,7 +9,7 @@ Run this guide from main. START-HERE.md records the original assignment contract
 - Ammar's player and nine WAVs came from integration/ammar-activities, cbe9de2 and 26529ff, merged locally as d1cf81b.
 - 11fa206 connects authenticated Android learners and teachers. c2cee29 removes a redundant manifest permission. Live UI evidence precedes this manifest cleanup. The test suite ran with the same Dart logic.
 - Main combines PR #1 (Aiman, a9c088b) with the Android prototype (181c20a). The child session uses core/sync/progress_sync.dart and core/local_storage/attempt_queue.dart. The earlier shared queue implementation has been removed.
-- Existing g9_queue.db records are imported for the matching API and learner with their UUIDs intact. Teacher reporting remains provisional pending Aniq. The fixed API returns official balances only after progress acknowledgements.
+- Existing g9_queue.db records are imported for the matching API and learner with their UUIDs intact. For teacher1, open the class overview, expand Sun, refresh and use Copy class totals as CSV. See evidence/aniq/android/ for Aniq's recorded scenarios. The fixed API returns official balances only after progress acknowledgements.
 - Android is the persistence target. Web is a preview. Start the API before signing in.
 
 ## Run on Windows

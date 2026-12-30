@@ -16,7 +16,7 @@ Use `main` and follow [START-DEMO.md](START-DEMO.md) to start the local Express 
 | Activities | Ammar's three exercises, bundled prompts and visual feedback |
 | Progress | Aiman's per-learner SQLite queue and retry manager, connected to session and confirmed totals |
 | Backend | Arif's Express API, PostgreSQL migration, JWT role checks and duplicate protection |
-| Teacher reports | Provisional shared dashboard until Aniq's handoff is reviewed |
+| Teacher reports | Aniq's class dashboard, individual progress, refresh and anonymous class totals copied as CSV |
 
 The Android app stores each completed attempt before upload. Signing out stops retries for the active session. After an offline restart, authenticate again when online to resume uploads. The first login after upgrading imports that learner's queued attempts from the earlier integration build. Session points reset at logout. The official balance appears after a verified progress response.
 

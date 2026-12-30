@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'core/sync/progress_sync.dart';
-import 'shared/reports.dart';
+import 'features/teacher/reports.dart';
 import 'shared/reading_view.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';

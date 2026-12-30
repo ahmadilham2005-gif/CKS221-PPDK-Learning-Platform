@@ -12,7 +12,7 @@ Change the two usernames to match the seed. The username is also editable. Never
 
 The login endpoint must return non-empty string userId and token with role child, teacher or admin. Sessions are held in memory. Signing out discards the lesson and session. Server role checks remain mandatory.
 
-Android uses Aiman's SQLite queue for authenticated learners. The shared teacher report is provisional. See ../START-DEMO.md for live setup. The widget tests simulate the login API and do not verify database credentials.
+Android uses Aiman's SQLite queue for authenticated learners. Authenticated teachers use features/teacher/reports.dart. The CSV action copies class totals without learner names or identifiers. See ../START-DEMO.md for live setup. The widget tests simulate the login API and do not verify database credentials.
 
 ## Tablet and web checks
 
